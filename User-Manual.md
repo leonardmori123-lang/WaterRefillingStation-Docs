@@ -44,8 +44,6 @@ delivered and who still owes money, and prints reports you can save as CSV files
 5. Wait a few seconds while Setup shows "Setting up the database...". The database is created for you. You do not have to set up anything yourself.
 6. Click **Finish**. Leave **Launch Water Refilling Station** ticked to start the app.
 
-![Installer](images/00-installer.png)
-
 You can start the app later from the **Start menu** or the desktop shortcut named **Water Refilling Station**.
 
 ## 3. Logging in and out

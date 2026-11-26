@@ -1,0 +1,57 @@
+// Water Refilling Station Management System: ERD source
+
+Table Users {
+  UserID integer [pk, increment]
+  Username text [not null, unique]
+  PasswordHash text [not null]
+  FullName text [not null]
+  Role text [not null, note: 'Admin or Staff']
+  IsActive integer [not null, default: 1]
+  CreatedAt text [not null]
+}
+
+Table Customers {
+  CustomerID integer [pk, increment]
+  FullName text [not null]
+  Address text [not null]
+  Contact text
+  IsActive integer [not null, default: 1]
+  CreatedAt text [not null]
+}
+
+Table Deliveries {
+  DeliveryID integer [pk, increment]
+  CustomerID integer [not null]
+  DeliveryDate text [not null, note: 'yyyy-MM-dd']
+  GallonsRefilled integer [not null, default: 0]
+  GallonsDelivered integer [not null, default: 0]
+  PricePerGallon real [not null]
+  TotalAmount real [not null]
+  Status text [not null, default: 'Pending', note: 'Pending or Delivered']
+  Notes text
+  CreatedBy integer
+  CreatedAt text [not null]
+}
+
+Table Payments {
+  PaymentID integer [pk, increment]
+  DeliveryID integer [not null]
+  AmountPaid real [not null, note: 'more than 0']
+  PaymentDate text [not null, note: 'yyyy-MM-dd']
+  ReceivedBy integer
+  CreatedAt text [not null]
+}
+
+Table Supplies {
+  SupplyID integer [pk, increment]
+  ItemName text [not null, unique]
+  Unit text
+  CurrentStock integer [not null, default: 0]
+  MinimumStock integer [not null, default: 10]
+  UpdatedAt text [not null]
+}
+
+Ref: Deliveries.CustomerID > Customers.CustomerID [delete: restrict]
+Ref: Payments.DeliveryID > Deliveries.DeliveryID [delete: cascade]
+Ref: Deliveries.CreatedBy > Users.UserID [delete: set null]
+Ref: Payments.ReceivedBy > Users.UserID [delete: set null]

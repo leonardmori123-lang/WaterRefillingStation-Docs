@@ -1,10 +1,12 @@
 # ERD and Data Dictionary
 
-*Reference for [Name B].* This is exactly what the app's SQLite database contains. Draw the ERD from it, and put your finished
-diagram and data dictionary in this folder (`ERD.png`, the source file, and `ERD.md`).
+The database has **5 tables** and 3 views. It is a SQLite database, created automatically by the installer from the script
+`WaterRefillingStation/WaterRefillingStation/Database/water_refilling_schema.sql` in the
+[App repository](https://github.com/leonardmori123-lang/WaterRefillingStation-App).
 
-The source of truth is the script `WaterRefillingStation/WaterRefillingStation/Database/water_refilling_schema.sql`
-in the [App repository](https://github.com/leonardmori123-lang/WaterRefillingStation-App).
+## ERD
+
+![ERD](ERD.png)
 
 ## Tables (5)
 
@@ -81,3 +83,12 @@ These are saved queries. Mention them in your data dictionary, but do not draw t
 - `vw_DeliveryBalance`: each delivery with its customer name, amount paid, balance, and Paid or Unpaid status.
 - `vw_CustomerBalance`: each customer with total deliveries, gallons, billed, paid, and balance.
 - `vw_LowStock`: supplies whose current stock is at or below the minimum.
+
+## Rules enforced by the database
+
+- `Users.Role` must be `Admin` or `Staff`. `Deliveries.Status` must be `Pending` or `Delivered`.
+- Gallons, price, total, and stock numbers cannot be negative. `Payments.AmountPaid` must be more than 0.
+- `Users.Username` and `Supplies.ItemName` are unique.
+- Foreign keys are switched on: a customer who has deliveries cannot be deleted (the app hides them instead),
+  deleting a delivery deletes its payments, and deleting a user keeps their deliveries and payments but clears who entered them.
+- Dates are stored as text in the form `yyyy-MM-dd`. Passwords are stored hashed, never as plain text.
