@@ -1,6 +1,6 @@
 # Wireframes
 
-*Instructions for [Name B].* Make one wireframe per screen (8 in total) and save each image in this folder using the file name shown.
+*Instructions* Make one wireframe per screen (8 in total) and save each image in this folder using the file name shown.
 Label every control. Run the real app first to see the layout.
 
 | File name | Screen | What it contains |

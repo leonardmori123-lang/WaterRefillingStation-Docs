@@ -1,7 +1,5 @@
 # Target User Persona and Problem Statement
 
-*Starter text. [Name A]: review it against the finished app and edit it.*
-
 ## Problem statement
 
 Small water refilling stations still record gallon refills and deliveries, delivery dates, and customer payments in
@@ -11,13 +9,13 @@ and on what date, so they lose income and cannot tell how their business is doin
 
 ## Target users
 
-### Primary user: Mang Ramon Dela Cruz, 45, station owner
+### Primary user: station owner (Admin)
 
 - **Business:** a neighborhood refilling station with 1 to 2 helpers and about 80 regular customers. Many customers order
   by text or Messenger and get gallons delivered by motorcycle or tricycle.
-- **Tech comfort:** low to moderate. He uses a smartphone and Facebook, owns a basic Windows PC, and does not want
+- **Tech comfort:** low to moderate. Owner uses a smartphone and Facebook, owns a basic Windows PC, and does not want
   complicated software.
-- **Current workflow:** he writes each delivery in a notebook: customer name, gallons, date, and who still owes money.
+- **Current workflow:** Owner writes each delivery in a notebook: customer name, gallons, date, and who still owes money.
 - **Goals:**
   - Know how many gallons were refilled and delivered each day.
   - See each customer's delivery history and unpaid balance.
@@ -27,9 +25,9 @@ and on what date, so they lose income and cannot tell how their business is doin
   - Adding up the day or week by hand is slow and has mistakes.
   - It is hard to answer "when did I last deliver to this customer?"
 
-### Secondary user: Jun, 22, delivery helper
+### Secondary user: delivery helper (Staff)
 
-- Records deliveries and payments when he returns to the station, so he needs quick, simple screens.
+- Records deliveries and payments when he returns to the station, so staff needs quick, simple screens.
 - Should not be able to manage user accounts (only the owner, as Admin, can).
 
 ## How the system helps
