@@ -26,7 +26,7 @@ Table Deliveries {
   GallonsRefilled integer [not null, default: 0]
   GallonsDelivered integer [not null, default: 0]
   PricePerGallon real [not null]
-  TotalAmount real [not null]
+  TotalAmount real [not null, note: 'gallons x price + delivery items']
   Status text [not null, default: 'Pending', note: 'Pending or Delivered']
   Notes text
   CreatedBy integer
@@ -48,10 +48,26 @@ Table Supplies {
   Unit text
   CurrentStock integer [not null, default: 0]
   MinimumStock integer [not null, default: 10]
+  Price real [not null, default: 0]
+  IsActive integer [not null, default: 1, note: '1 = shown, 0 = hidden']
   UpdatedAt text [not null]
+}
+
+Table DeliveryItems {
+  DeliveryItemID integer [pk, increment]
+  DeliveryID integer [not null]
+  SupplyID integer [not null]
+  Quantity integer [not null, note: 'more than 0']
+  UnitPrice real [not null, note: 'price when the item was added']
+
+  indexes {
+    (DeliveryID, SupplyID) [unique]
+  }
 }
 
 Ref: Deliveries.CustomerID > Customers.CustomerID [delete: restrict]
 Ref: Payments.DeliveryID > Deliveries.DeliveryID [delete: cascade]
 Ref: Deliveries.CreatedBy > Users.UserID [delete: set null]
 Ref: Payments.ReceivedBy > Users.UserID [delete: set null]
+Ref: DeliveryItems.DeliveryID > Deliveries.DeliveryID [delete: cascade]
+Ref: DeliveryItems.SupplyID > Supplies.SupplyID [delete: restrict]

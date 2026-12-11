@@ -4,7 +4,7 @@
 
 **Version:** 1.0
 **Date:** December 2026
-**Prepared by:** Leonard D. Mori, Louise Xavier Lauronillia, and Nas Villamor
+**Prepared by:** Leonard D. Mori, Louise Xavier Lauronillia, and Naz Villamor
 
 ## 1. Introduction
 
@@ -179,15 +179,19 @@ Records each refill order and whether it has been delivered.
 | DEL-01 | The user shall be able to add a delivery by choosing an active customer, a date (default today), gallons refilled, gallons delivered, price per gallon and status (Pending or Delivered). |
 | DEL-02 | Gallons refilled shall be more than 0. Gallons delivered shall not be more than gallons refilled. Price per gallon shall be more than 0. |
 | DEL-03 | A delivery with status Delivered shall have gallons delivered above 0. |
-| DEL-04 | The total shall equal gallons refilled multiplied by price per gallon, rounded to two decimals, shown as the user types and saved with the delivery. |
+| DEL-04 | The total shall equal gallons refilled multiplied by price per gallon, plus the quantity multiplied by the unit price of each supply item on the delivery, rounded to two decimals, shown as the user types and saved with the delivery. |
 | DEL-05 | The system shall save which logged-in user created the delivery. |
 | DEL-06 | The system shall list deliveries (customer, date, refilled, delivered, price, total, status, payment status), newest first. |
 | DEL-07 | The user shall be able to search by customer name and filter by status: All, Pending or Delivered. |
 | DEL-08 | Selecting a row shall load it for editing. Update shall save changes. If the delivery belongs to a hidden customer, the system shall warn the user to pick a customer first. |
 | DEL-09 | Mark as Delivered shall be available for Pending deliveries. It shall set the status to Delivered and the date to today, and copy gallons refilled into gallons delivered if none was entered. |
-| DEL-10 | Delete shall ask for confirmation and shall also delete the payments of that delivery. |
+| DEL-10 | Delete shall ask for confirmation, shall also delete the payments of that delivery, and shall return its supply items to stock. |
 | DEL-11 | The payment status of each delivery shall be worked out from the payments recorded for it: Paid when its balance is zero or less, and Unpaid otherwise. |
 | DEL-12 | The price per gallon shall start at 25.00 and the user may change it for each delivery. |
+| DEL-13 | The user shall be able to add zero, one or many supply items to a delivery, chosen from a drop-down list of active items (items cannot be typed in). Adding the same item again shall raise the quantity on its line. Gallons refilled must still be more than 0. |
+| DEL-14 | Each item line shall keep the unit price at the time it was added. A later change to the item's price shall not change saved deliveries. |
+| DEL-15 | The quantity of an item shall not be more than the stock available. Saving a delivery shall subtract each quantity from stock; if any item has too little stock, nothing shall be saved and the item shall be named. Update shall return the old quantities and subtract the new ones. |
+| DEL-16 | An update shall be blocked if the new total is lower than the amount already paid on that delivery. |
 
 ### 3.5 Payments
 
@@ -212,13 +216,14 @@ Tracks stock of items such as containers, caps, seals and filters.
 
 | ID | Requirement |
 |---|---|
-| SUP-01 | The user shall be able to add an item with a name (required), unit (optional, such as pcs or box), current stock and minimum stock. Minimum stock shall default to 10. Stock values shall be whole numbers from 0 to 99,999. |
+| SUP-01 | The user shall be able to add an item with a name (required), unit (optional, such as pcs or box), price, current stock and minimum stock. Minimum stock shall default to 10. Stock values shall be whole numbers from 0 to 99,999. The price shall be from 0 to 99,999.99. |
 | SUP-02 | Item names shall be unique, ignoring upper and lower case. |
 | SUP-03 | The system shall list items with item, unit, in stock, minimum and status. The status shall be Low when current stock is at or below minimum, otherwise OK. Low items shall be shown in red. |
 | SUP-04 | The user shall be able to search by item or unit and tick 'Low stock only' to see low items only. |
 | SUP-05 | Update shall save changes and record the time of the update. |
-| SUP-06 | Delete shall ask for confirmation. |
+| SUP-06 | Delete shall ask for confirmation. An item that is used by any delivery shall not be deleted; the system shall say how many deliveries use it and suggest hiding it instead. |
 | SUP-07 | Low-stock items shall appear on the dashboard (see DSH-06). |
+| SUP-08 | The user shall be able to hide an item (and show it again) and tick 'Show hidden' to list hidden items. A hidden item cannot be added to a delivery and is not counted as low stock. Old deliveries still show it. |
 
 ### 3.7 Reports
 
@@ -237,12 +242,12 @@ Shows summaries of station activity and exports them.
 
 | Report | Contents | Uses dates |
 |---|---|---|
-| Deliveries | Each delivery with refilled, delivered, price, total, paid, balance, status and payment status | Delivery date |
+| Deliveries | Each delivery with refilled, delivered, price, the items ordered, total, paid, balance, status and payment status | Delivery date |
 | Daily Summary | Per day: number of deliveries, gallons, total, paid and balance | Delivery date |
 | Sales by Customer | Same totals per customer, largest total first | Delivery date |
 | Payments Received | Each payment with customer, delivery date, amount and who received it | Payment date |
 | Unpaid Balances | Per customer: unpaid deliveries, oldest unpaid delivery and balance | No (current) |
-| Supplies Stock | All items with stock, minimum and status; low items in red | No (current) |
+| Supplies Stock | All items with price, stock, minimum and status (OK, Low or Hidden); low items in red | No (current) |
 
 ### 3.8 Users
 
@@ -280,8 +285,8 @@ Manages who can sign in. Available to Admins only.
 ### 4.1 Data Store
 
 All data is kept in one SQLite database file, created from the script `water_refilling_schema.sql`. The file is
-stored at `%LocalAppData%\WaterRefillingStation\station.db`. The tables are Users, Customers, Deliveries, Payments and
-Supplies. Three views, vw_DeliveryBalance, vw_CustomerBalance and vw_LowStock, work out balances and low stock. The
+stored at `%LocalAppData%\WaterRefillingStation\station.db`. The tables are Users, Customers, Deliveries, Payments,
+Supplies and DeliveryItems. Three views, vw_DeliveryBalance, vw_CustomerBalance and vw_LowStock, work out balances and low stock. The
 ERD is in `../ERD/README.md`.
 
 ### 4.2 Relationships
@@ -292,7 +297,8 @@ ERD is in `../ERD/README.md`.
 | Deliveries | Payments | One delivery has many payments; deleting a delivery deletes its payments |
 | Users | Deliveries | One user creates many deliveries (CreatedBy) |
 | Users | Payments | One user receives many payments (ReceivedBy) |
-| Supplies | none | Stands alone |
+| Deliveries | DeliveryItems | One delivery has many item lines; deleting a delivery deletes its item lines |
+| Supplies | DeliveryItems | One supply item appears in many item lines; an item that is used cannot be deleted |
 
 ### 4.3 Data Dictionary
 
@@ -327,7 +333,7 @@ ERD is in `../ERD/README.md`.
 | GallonsRefilled | Gallons filled | Whole number, more than 0 |
 | GallonsDelivered | Gallons delivered | Whole number, 0 up to GallonsRefilled |
 | PricePerGallon | Price per gallon | More than 0 |
-| TotalAmount | Amount billed | GallonsRefilled x PricePerGallon, 2 decimals |
+| TotalAmount | Amount billed | GallonsRefilled x PricePerGallon + sum of item quantity x unit price, 2 decimals |
 | Status | Delivery status | Pending or Delivered |
 | CreatedBy | User who entered it | Optional; refers to Users |
 
@@ -350,7 +356,21 @@ ERD is in `../ERD/README.md`.
 | Unit | Unit of count | Optional |
 | CurrentStock | Quantity on hand | Whole number, 0 to 99,999 |
 | MinimumStock | Low-stock level | Whole number, 0 to 99,999; default 10 |
+| Price | Price of one unit | 0 to 99,999.99; default 0 |
+| IsActive | Can be added to a delivery | 1 = shown, 0 = hidden |
 | UpdatedAt | Last change | Date and time in local time |
+
+**DeliveryItems**
+
+| Field | Description | Rules |
+|---|---|---|
+| DeliveryItemID | Unique number | Primary key, assigned automatically |
+| DeliveryID | Delivery the item belongs to | Required; refers to Deliveries; deleted with the delivery |
+| SupplyID | Item ordered | Required; refers to Supplies; an item in use cannot be deleted |
+| Quantity | How many units | Whole number, more than 0 |
+| UnitPrice | Price of one unit when added | 0 or more; does not change when the item's price changes |
+
+`(DeliveryID, SupplyID)` is unique, so each item appears once per delivery.
 
 Each of the other tables also stores the date and time the record was created. Deliveries also has an optional Notes
 column that no screen uses yet.
@@ -361,14 +381,15 @@ column that no screen uses yet.
 |---|---|
 | vw_DeliveryBalance | Each delivery with its customer name, date, gallons, price, total, status, Balance (total minus all payments) and PaymentStatus |
 | vw_CustomerBalance | Each customer with their number of deliveries, gallons, total billed, total paid and total balance |
-| vw_LowStock | Supplies where CurrentStock is at or below MinimumStock: item name, current stock, minimum stock |
+| vw_LowStock | Active supplies where CurrentStock is at or below MinimumStock: item name, current stock, minimum stock |
 
 ### 4.5 Data Integrity Rules
 
 - A payment cannot exceed the remaining balance of its delivery.
-- A delivery's total is always gallons refilled multiplied by price per gallon.
+- A delivery's total is always gallons refilled multiplied by price per gallon, plus its supply items (quantity multiplied by unit price).
+- Stock never goes below zero: a delivery that asks for more of an item than is in stock is not saved.
 - Gallons delivered can never exceed gallons refilled.
-- Usernames, and supply item names, are unique ignoring upper and lower case.
+- Usernames, and supply item names, are unique ignoring upper and lower case. An item appears once per delivery.
 - The system must always have at least one active Admin.
 - A customer with deliveries is hidden, not deleted, so history is kept.
 
@@ -399,4 +420,5 @@ end of each day, to prevent data loss.
 - Each Windows user account on the computer has its own database.
 - The installer is not code-signed, so Windows shows a warning when it runs.
 - A user cannot change their own password. An Admin resets it in the Users screen.
-- Individual gallon containers are not tracked, and supply stock is not reduced automatically.
+- Individual gallon containers are not tracked. Supply stock goes down only for items added to a delivery; items used by refills themselves (such as a cap for every gallon) are not subtracted automatically.
+- Selling supply items without a gallon refill, and a history of restocking, are not supported.

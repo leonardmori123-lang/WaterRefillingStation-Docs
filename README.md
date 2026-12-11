@@ -19,4 +19,4 @@ This repository holds the documentation for the **Water Refilling Station Manage
 
 ## Team
 
-Member: Leonard D. Mori, Louise Xavier F. Lauronillia, Naz Villiamor
+Member: Leonard D. Mori, Louise Xavier F. Lauronillia, Naz Villamor

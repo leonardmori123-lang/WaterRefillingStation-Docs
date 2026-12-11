@@ -1,6 +1,6 @@
 # User Manual
 
-**Water Refilling Station Management System, version 1.0**
+**Water Refilling Station Management System, version 1.1**
 
 This manual is for station owners (Admin) and helpers (Staff). It explains how to install the system and use every screen.
 
@@ -35,7 +35,7 @@ delivered and who still owes money, and prints reports you can save as CSV files
 
 **You need:** a Windows 10 or 11 computer with .NET Framework 4.8 (already included in most up-to-date Windows 10 and 11 computers).
 
-1. Download `WaterRefillingStation-Setup-1.0.0.exe` from the
+1. Download `WaterRefillingStation-Setup-1.1.0.exe` from the
    [latest release](https://github.com/leonardmori123-lang/WaterRefillingStation-App/releases/latest).
 2. Double-click the file.
    Windows may show **"Windows protected your PC"** because the installer is not code-signed. Click **More info**, then **Run anyway**.
@@ -110,8 +110,16 @@ A delivery is one record of water refilled for a customer.
 3. Enter **Gallons Refilled**. Enter **Gallons Delivered** if the water has already been delivered.
 4. Check the **Price per Gallon**. It starts at 25.00 and you can change it.
 5. Choose the **Status**: **Pending** (not yet delivered) or **Delivered**.
-6. The **Total** updates by itself: gallons refilled times the price.
-7. Click **Save**.
+6. (Optional) Add supply items the customer ordered, such as a bottle cap or a dispenser. See **Adding items to a delivery** below.
+7. The **Total** updates by itself: gallons refilled times the price, plus the items.
+8. Click **Save**.
+
+**Adding items to a delivery**
+1. In **Items for this delivery**, choose an item from the drop-down list. Each entry shows the name, how many are left, and the price. (You cannot type a new item here. Add it first on the **Supplies** screen.)
+2. Enter the **Qty** and click **Add**. Adding the same item again raises its quantity.
+3. To take an item off, click its line and click **Remove**.
+4. The items are saved with the delivery when you click **Save** or **Update**. At that moment the quantities are **taken out of your supplies stock**. If an item does not have enough stock, nothing is saved and the system names the item.
+5. The price of an item is fixed when you add it. If you change the item's price later, deliveries already saved keep their old price.
 
 **Mark a pending delivery as delivered**
 1. Click the delivery in the table.
@@ -119,7 +127,8 @@ A delivery is one record of water refilled for a customer.
 
 **Change or remove a delivery**
 - Click it in the table, change what you need, and click **Update**.
-- **Delete** removes the delivery **and its payments**. You will be asked to confirm.
+- **Delete** removes the delivery **and its payments**, and **puts its items back into stock**. You will be asked to confirm.
+- You cannot lower the total below the amount the customer has already paid.
 
 **Finding deliveries:** use the **Status** filter (All, Pending, Delivered) and the **Search customer** box. The **Payment** column shows Paid or Unpaid.
 
@@ -131,6 +140,7 @@ A delivery is one record of water refilled for a customer.
 | Gallons delivered cannot be more than gallons refilled. | Lower the delivered number. |
 | Price per gallon must be more than 0. | Enter a price. |
 | Enter the gallons delivered, or set the status to Pending. | A Delivered record needs gallons delivered. |
+| Not enough stock for (item). | Lower the quantity, or add stock on the **Supplies** screen. |
 
 ## 7. Payments
 
@@ -166,8 +176,13 @@ Use this screen to keep track of things you use up, such as gallon caps, seals, 
 
 **Add or change an item**
 1. Enter the **Item Name** (required) and an optional **Unit** (a label such as pcs or box).
-2. Enter the **Current Stock** and the **Minimum Stock**. When the current stock reaches the minimum or lower, the item is **Low**.
-3. Click **Save**. To change or remove an item, click it in the table, then use **Update** or **Delete**.
+2. Enter the **Price** of one unit (this is what the customer is charged when the item is added to a delivery).
+3. Enter the **Current Stock** and the **Minimum Stock**. When the current stock reaches the minimum or lower, the item is **Low**.
+4. Click **Save**. To change or remove an item, click it in the table, then use **Update** or **Delete**.
+
+**Hide an item instead of deleting it**
+- An item that has been used in a delivery **cannot be deleted**. The system tells you how many deliveries use it.
+- Select the item and click **Hide**. A hidden item cannot be added to new deliveries and is not counted as low stock, but old deliveries still show it. Tick **Show hidden** to see hidden items (shown in grey); select one and click **Show** to bring it back.
 
 **Low stock**
 - Low items show in **red** with the status **Low**.
@@ -230,7 +245,7 @@ Only an Admin sees the **Users** button on the dashboard.
 3. When the customer pays, open **Payments**, choose the customer and the delivery, and click **Save**.
 4. At closing time, check the **dashboard** for pending deliveries and the unpaid balance.
 5. Once a week, open **Reports**, choose **Daily Summary** for the week, and click **Export CSV**.
-6. When supplies run low, update the stock in **Supplies**.
+6. When supplies run low, update the stock in **Supplies**. Items sold with a delivery are taken out of stock automatically.
 
 ## 12. Your data, backup, and uninstalling
 
